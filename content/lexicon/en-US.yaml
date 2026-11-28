@@ -132,14 +132,14 @@ letters:
   "B": {text: "B", speak: "bee"}
   "C": {text: "C", speak: "see"}
   "D": {text: "D", speak: "dee"}
-  "E": {text: "E", speak: "ee"}
+  "E": {text: "E", speak: "E"}
   "F": {text: "F", speak: "ef"}
   "G": {text: "G", speak: "gee"}
   "H": {text: "H", speak: "aitch"}
   "I": {text: "I", speak: "eye"}
   "J": {text: "J", speak: "jay"}
   "K": {text: "K", speak: "kay"}
-  "L": {text: "L", speak: "el"}
+  "L": {text: "L", speak: "ell"}
   "M": {text: "M", speak: "em"}
   "N": {text: "N", speak: "en"}
   "O": {text: "O", speak: "oh"}
@@ -179,9 +179,9 @@ carriers:
   "T": "T as in turtle"
   "U": "U as in umbrella"
   "V": "V as in van"
-  "W": "W as in web"
+  "W": {text: "W as in web", speak: "double-u as in web"}
   "X": "X as in box"
-  "Y": "Y as in yellow"
+  "Y": {text: "Y as in yellow", speak: "why as in yellow"}
   "Z": "Z as in zebra"
 
 digraphs:

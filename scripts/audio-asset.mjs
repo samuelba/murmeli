@@ -108,10 +108,26 @@ function installedVersion(target) {
   }
 }
 
-async function download(url) {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`Downloading ${url} failed: HTTP ${response.status}`)
-  return Buffer.from(await response.arrayBuffer())
+class PermanentError extends Error {}
+
+const isTransient = (status) => status === 408 || status === 429 || status >= 500
+
+/** Downloads url, retrying network errors and transient HTTP errors with a growing pause. */
+export async function download(url, { fetchImpl = fetch, attempts = 3, timeoutMs = 5 * 60_000, delayMs = 2000 } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) })
+      if (!response.ok) {
+        const message = `Downloading ${url} failed: HTTP ${response.status}`
+        throw isTransient(response.status) ? new Error(message) : new PermanentError(message)
+      }
+      return Buffer.from(await response.arrayBuffer())
+    } catch (error) {
+      if (error instanceof PermanentError || attempt >= attempts) throw error
+      console.warn(`${error instanceof Error ? error.message : error}; retrying (${attempt}/${attempts - 1})`)
+      await new Promise((resolve) => setTimeout(resolve, delayMs * attempt))
+    }
+  }
 }
 
 /** @returns {Promise<'installed' | 'up-to-date'>} */

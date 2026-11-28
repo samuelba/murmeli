@@ -95,3 +95,11 @@ def test_rescore_upgrades_only_passing_transcripts(paths: Paths) -> None:
     assert rescore(jobs, state) == 1
     assert state.get(jobs[0].key)["status"] == "ok"
     assert state.get(jobs[1].key)["status"] == "flagged"
+
+
+def test_rescore_keeps_silent_clips_flagged(paths: Paths) -> None:
+    job = _jobs()[0]
+    state = StateStore.load(paths.state_file)
+    state.update(job.key, status="flagged", post_error="silent", transcript="Super gemacht")
+    assert rescore([job], state) == 0
+    assert state.get(job.key)["status"] == "flagged"

@@ -52,7 +52,11 @@ def verify(
 ) -> VerifySummary:
     by_key = {job.key: job for job in jobs}
     statuses = RECHECKABLE if force else VERIFIABLE
-    todo = [k for k in state.with_status(*statuses) if k in by_key and not _approved(state, k)]
+    todo = [
+        k
+        for k in state.with_status(*statuses)
+        if k in by_key and not _approved(state, k) and not _silent(state, k)
+    ]
     checked, engine, rerendered = 0, None, 0
     try:
         while todo:
@@ -91,6 +95,8 @@ def rescore(jobs: Sequence[Job], state: StateStore, threshold: float = 0.15) -> 
         entry = state.get(job.key) or {}
         if entry.get("status") not in ("failed", "flagged") or entry.get("transcript") is None:
             continue
+        if entry.get("post_error"):
+            continue
         ok, score = check(job, entry["transcript"], threshold)
         if ok:
             state.update(job.key, status="ok", wer=round(score, 4))
@@ -114,6 +120,11 @@ def _check_one(
     state.update(job.key, status=status, wer=round(score, 4), transcript=transcript, history=history)
     log.info("%s %s wer=%.2f %r -> %r", status, job.key, score, job.spoken, transcript)
     return status != "failed"
+
+
+def _silent(state: StateStore, key: str) -> bool:
+    entry = state.get(key) or {}
+    return entry.get("status") == "flagged" and entry.get("post_error") == "silent"
 
 
 def _approved(state: StateStore, key: str) -> bool:

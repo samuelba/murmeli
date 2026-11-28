@@ -33,6 +33,10 @@ class PostTask:
     origin: str = "tts"
 
 
+class SilentClipError(RuntimeError):
+    pass
+
+
 def out_file(paths: Paths, locale: str, key: str) -> Path:
     return paths.out / locale / f"{key}.opus"
 
@@ -60,7 +64,10 @@ def second_pass_filter(measured: dict[str, str]) -> str:
 
 def encode(source: Path, target: Path) -> int:
     target.parent.mkdir(parents=True, exist_ok=True)
-    audio_filter = second_pass_filter(measure(source))
+    measured = measure(source)
+    if not _finite(measured.get("input_i")):
+        raise SilentClipError(f"{source.name} has no audio after trimming the silence")
+    audio_filter = second_pass_filter(measured)
     _ffmpeg(["-y", "-i", str(source), "-af", audio_filter, *OPUS_ARGS, str(target)])
     return duration_ms(target)
 
@@ -81,12 +88,22 @@ def postprocess(tasks: Iterable[PostTask], paths: Paths, state: StateStore, forc
         target = out_file(paths, task.locale, task.key)
         sha = file_sha256(task.source)
         entry = state.get(task.key) or {}
-        if not force and entry.get("post_sha") == sha and target.exists():
+        if not force and entry.get("post_sha") == sha and (target.exists() or entry.get("post_error")):
             continue
-        duration = encode(task.source, target)
+        try:
+            duration = encode(task.source, target)
+        except SilentClipError as error:
+            target.unlink(missing_ok=True)
+            state.update(
+                task.key, status="flagged", post_error="silent", post_sha=sha, file=None, duration_ms=None
+            )
+            state.save()
+            log.warning("%s: flagged", error)
+            continue
         state.update(
             task.key,
             post_sha=sha,
+            post_error=None,
             post_origin=task.origin,
             duration_ms=duration,
             file=target.relative_to(paths.out).as_posix(),
