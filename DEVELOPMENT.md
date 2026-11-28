@@ -23,6 +23,8 @@ npm run start:dev       # http://localhost:3000/api
 
 To try every level without playing through the trail, set `LEARNING_UNLOCK_ALL=true` in `backend/.env`. Every world and level is then open for every kid. The backend refuses to start with it when `NODE_ENV=production`.
 
+To check every exercise type, its pictures and its audio on one page, sign in as an admin and open **Administration → Preview** (`/admin/preview`). It works in production too and stores nothing.
+
 ## Frontend
 ```bash
 cd frontend

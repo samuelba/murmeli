@@ -55,6 +55,19 @@ export function feedbackPhrases(kind: FeedbackKind, language: Language): readonl
   return FEEDBACK[language]?.[kind] ?? [];
 }
 
+/** Every feedback phrase and hint text a kid may hear, tagged with where it comes from. */
+export function spokenPhrases(language: Language): { key: string; text: string }[] {
+  return [
+    ...FEEDBACK_KINDS.flatMap((kind) =>
+      feedbackPhrases(kind, language).map((text) => ({ key: `feedback.${kind}`, text })),
+    ),
+    ...Object.keys(HINT_TEXTS).flatMap((key) => {
+      const text = hintText(key, language);
+      return text ? [{ key: `hint.${key}`, text }] : [];
+    }),
+  ];
+}
+
 /**
  * Words, hints and feedback phrases from `@murmeli/content`, copied by `npm run content:sync`
  * so the texts match the audio manifest exactly.

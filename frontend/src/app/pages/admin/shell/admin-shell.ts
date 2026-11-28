@@ -68,5 +68,6 @@ export class AdminShell {
     { key: 'invites', path: '/admin/invites', exact: false },
     { key: 'settings', path: '/admin/settings', exact: false },
     { key: 'audit', path: '/admin/audit-log', exact: false },
+    { key: 'preview', path: '/admin/preview', exact: false },
   ];
 }

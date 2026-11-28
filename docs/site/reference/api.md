@@ -15,7 +15,7 @@ Two endpoints are meant for operators:
 The contracts the backend and the frontend implement are in the repository:
 
 - [Accounts API](../../internal/api-accounts.md): sign-in, sessions and cookies, parent gate, kid profiles, account and admin routes, error codes and rate limits.
-- [Learning engine](../../internal/learning-engine.md): content format, exercise types, runs, scoring, unlocking and the learning routes.
+- [Learning engine](../../internal/learning-engine.md): content format, exercise types, runs, scoring, unlocking, the learning routes and the admin preview routes.
 - [Backend README](../../../backend/README.md): modules, guards and the learning routes.
 
 Outside production (`NODE_ENV` other than `production`), the backend also serves interactive Swagger documentation at `/api/docs`. See [DEVELOPMENT.md](../../../DEVELOPMENT.md) to run it locally.

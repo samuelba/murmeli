@@ -1,0 +1,150 @@
+<section class="toolbar" data-testid="preview-toolbar">
+  <div class="locales" role="group" [attr.aria-label]="'admin.preview.locale' | transloco">
+    @for (language of languages; track language) {
+      <button
+        mat-button
+        type="button"
+        [class.active]="language === locale()"
+        [attr.aria-pressed]="language === locale()"
+        [attr.data-testid]="'preview-locale-' + language"
+        (click)="setLocale(language)"
+      >
+        {{ language }}
+      </button>
+    }
+  </div>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ 'admin.preview.type' | transloco }}</mat-label>
+    <mat-select data-testid="preview-type" [value]="type()" (valueChange)="type.set($event)">
+      <mat-option value="">{{ 'admin.preview.all' | transloco }}</mat-option>
+      @for (id of types; track id) {
+        <mat-option [value]="id">{{ id }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ 'admin.preview.track' | transloco }}</mat-label>
+    <mat-select data-testid="preview-track" [value]="track()" (valueChange)="track.set($event)">
+      <mat-option value="">{{ 'admin.preview.all' | transloco }}</mat-option>
+      @for (entry of catalog()?.tracks ?? []; track entry.id) {
+        <mat-option [value]="entry.id">{{ entry.title }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>{{ 'admin.preview.search' | transloco }}</mat-label>
+    <input
+      #searchInput
+      matInput
+      type="search"
+      data-testid="preview-search"
+      [value]="search()"
+      (input)="search.set(searchInput.value)"
+    />
+  </mat-form-field>
+  <mat-slide-toggle
+    data-testid="preview-only-problems"
+    [checked]="onlyProblems()"
+    (change)="onlyProblems.set($event.checked)"
+  >
+    {{ 'admin.preview.onlyProblems' | transloco }}
+  </mat-slide-toggle>
+  @if (catalog()) {
+    <p class="summary" data-testid="preview-summary">
+      {{ 'admin.preview.summary' | transloco: summary() }}
+    </p>
+  }
+</section>
+
+<p class="intro">{{ 'admin.preview.intro' | transloco }}</p>
+
+@if (!audio.available()) {
+  <p class="warning" data-testid="preview-no-audio">{{ 'admin.preview.noAudio' | transloco }}</p>
+}
+<mu-form-error [error]="error()" />
+@if (loading()) {
+  <p role="status">{{ 'admin.preview.loading' | transloco }}</p>
+}
+
+@if (view(); as tracks) {
+  @if (tracks.length > 0) {
+    <nav class="jump" [attr.aria-label]="'admin.preview.jump' | transloco">
+      @for (entry of tracks; track entry.track.id) {
+        @for (worldView of entry.worlds; track worldView.world.id) {
+          <button mat-button type="button" (click)="jumpTo('world-' + worldView.world.id)">
+            {{ worldView.world.title }}
+          </button>
+        }
+      }
+    </nav>
+  }
+
+  @if (!onlyProblems() || missingPhrases().length > 0) {
+    <details class="phrases" data-testid="preview-phrases">
+      <summary>
+        {{
+          'admin.preview.phrases'
+            | transloco: { count: phrases().length, missing: missingPhrases().length }
+        }}
+      </summary>
+      <ul role="list">
+        @for (phrase of phrases(); track phrase.key + phrase.text) {
+          <li>
+            <code>{{ phrase.key }}</code>
+            <span>{{ phrase.text }}</span>
+            <mu-preview-audio [segments]="[phrase.text]" />
+          </li>
+        }
+      </ul>
+    </details>
+  }
+
+  @for (entry of tracks; track entry.track.id) {
+    <section class="track">
+      <h2>{{ entry.track.title }}</h2>
+      @for (worldView of entry.worlds; track worldView.world.id) {
+        <section class="world" [id]="'world-' + worldView.world.id">
+          <h3>
+            {{ worldView.world.title }} <small>{{ worldView.world.grade }}</small>
+          </h3>
+          @for (levelView of worldView.levels; track levelView.level.id) {
+            <section class="level" [attr.data-level]="levelView.level.id">
+              <h4>
+                {{ levelView.level.title }} <code>{{ levelView.level.id }}</code>
+              </h4>
+              @for (failure of levelView.level.failures; track failure.generator) {
+                <p class="failure" data-testid="preview-failure">
+                  {{ 'admin.preview.failure' | transloco: failure }}
+                </p>
+              }
+              <div class="cards">
+                @if (levelView.showDemo) {
+                  @defer (on viewport) {
+                    <mu-preview-demo [demo]="levelView.level.demo" />
+                  } @placeholder {
+                    <div class="placeholder"></div>
+                  }
+                }
+                @for (item of levelView.items; track itemKey(item)) {
+                  @defer (on viewport) {
+                    <mu-preview-card
+                      [item]="item"
+                      [locale]="locale()"
+                      (brokenChange)="markBroken(item, $event)"
+                    />
+                  } @placeholder {
+                    <div class="placeholder"></div>
+                  }
+                }
+              </div>
+            </section>
+          }
+        </section>
+      }
+    </section>
+  } @empty {
+    @if (catalog()) {
+      <p data-testid="preview-empty">{{ 'admin.preview.empty' | transloco }}</p>
+    }
+  }
+}

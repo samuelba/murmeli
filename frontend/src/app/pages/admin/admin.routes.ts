@@ -31,6 +31,11 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./settings/admin-settings').then((m) => m.AdminSettingsPage),
       },
       {
+        path: 'preview',
+        title: 'admin.nav_preview',
+        loadComponent: () => import('./preview/admin-preview').then((m) => m.AdminPreviewPage),
+      },
+      {
         path: 'audit-log',
         title: 'admin.nav_audit',
         loadComponent: () => import('./audit/admin-audit').then((m) => m.AdminAudit),

@@ -322,3 +322,12 @@ export type {
 export { demoSeed } from './runtime/exercise.ts';
 export type { CheckRule } from './runtime/types.ts';
 export { wordTiles } from './runtime/literacy.ts';
+export type {
+  PreviewCatalog,
+  PreviewCheckResponse,
+  PreviewFailure,
+  PreviewItem,
+  PreviewLevel,
+  PreviewTrack,
+  PreviewWorld,
+} from './preview.ts';

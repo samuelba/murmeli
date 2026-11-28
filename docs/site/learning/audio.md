@@ -19,6 +19,8 @@ Nothing is synthesized while the app runs, and no text is sent to a speech servi
 - If a text has no clip, its speaker button is hidden and the text is shown as usual.
 - The frontend serves the clips from `/audio/`. `manifest.json` is checked on every visit, and the clips are cached by the browser for a year.
 
+To check the clips, open **Administration → Preview** as an admin. It marks every prompt, demo step, feedback phrase and hint that has no clip, and plays each one. See [For administrators](../usage/admins.md#preview).
+
 ## Getting the audio into your installation
 The published `murmeli-frontend` image already contains the narration, so there is nothing to do.
 

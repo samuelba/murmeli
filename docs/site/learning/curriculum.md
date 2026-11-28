@@ -161,4 +161,4 @@ Practice updates the topic steps, mastery and learning time, but never the stars
 - The time spent answering is added up per day (in `APP_TIMEZONE`) for the [daily learning time](../usage/parents.md#the-daily-learning-time). Each answer counts at most 5 minutes, so a kid who walks away doesn't use up the limit.
 
 ## Adding content
-The curriculum is YAML in `content/tracks/`, validated by a schema when the backend starts and in CI. To add or change worlds, levels or pictures, see [content/README.md](../../../content/README.md).
+The curriculum is YAML in `content/tracks/`, validated by a schema when the backend starts and in CI. To add or change worlds, levels or pictures, see [content/README.md](../../../content/README.md). Afterwards, check the new exercises, their pictures and their audio on the admin [preview page](../usage/admins.md#preview).
