@@ -115,7 +115,7 @@ the frontend can look clips up by id as well as by text.
 `out/` is gitignored, and so are the clips in the app. To ship a set in the frontend image, run
 `npm run audio:publish` from the repository root. It uploads the manifest and every clip that
 isn't flagged as the GitHub release asset `audio-<version>` and updates `content/audio.lock.json`.
-Commit the lock file. The image build fetches the locked set with `npm run audio:fetch`.
+Commit the lock file. The frontend image build downloads the locked set by itself.
 
 ## Picking a voice
 

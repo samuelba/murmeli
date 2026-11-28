@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test, { after } from 'node:test'
-import { checkArchiveEntries, fetchAudio, installArchive, listAudioFiles, packAudio, sha256File } from './audio-asset.mjs'
+import { checkArchiveEntries, download, fetchAudio, installArchive, listAudioFiles, packAudio, sha256File } from './audio-asset.mjs'
 
 const created = []
 after(() => created.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })))
@@ -122,4 +122,41 @@ test('rejects a download with the wrong checksum and keeps the current set', asy
   const lock = { ...lockFor(archive, 'newer'), sha256: '0'.repeat(64) }
   await assert.rejects(fetchAudio(lock, target, async () => fs.readFileSync(archive)), /checksum/)
   assert.equal(JSON.parse(fs.readFileSync(path.join(target, 'manifest.json'), 'utf8')).version, 'abc123')
+})
+
+function fakeFetch(responses) {
+  const calls = []
+  const impl = async (url, options) => {
+    calls.push({ url, options })
+    const next = responses.shift()
+    if (next instanceof Error) throw next
+    return new Response(next.body ?? '', { status: next.status })
+  }
+  return { impl, calls }
+}
+
+test('downloads the archive with a timeout signal', async () => {
+  const { impl, calls } = fakeFetch([{ status: 200, body: 'archive' }])
+  const data = await download('https://example.test/a.tar.gz', { fetchImpl: impl, delayMs: 0 })
+  assert.equal(data.toString(), 'archive')
+  assert.ok(calls[0].options.signal instanceof AbortSignal)
+})
+
+test('retries a download after a network error or a server error', async () => {
+  const { impl, calls } = fakeFetch([new TypeError('fetch failed'), { status: 502 }, { status: 200, body: 'archive' }])
+  const data = await download('https://example.test/a.tar.gz', { fetchImpl: impl, delayMs: 0 })
+  assert.equal(data.toString(), 'archive')
+  assert.equal(calls.length, 3)
+})
+
+test('gives up after the last attempt', async () => {
+  const { impl, calls } = fakeFetch([{ status: 503 }, { status: 503 }, { status: 503 }])
+  await assert.rejects(download('https://example.test/a.tar.gz', { fetchImpl: impl, delayMs: 0 }), /HTTP 503/)
+  assert.equal(calls.length, 3)
+})
+
+test('does not retry a missing asset', async () => {
+  const { impl, calls } = fakeFetch([{ status: 404 }])
+  await assert.rejects(download('https://example.test/a.tar.gz', { fetchImpl: impl, delayMs: 0 }), /HTTP 404/)
+  assert.equal(calls.length, 1)
 })

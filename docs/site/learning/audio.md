@@ -22,14 +22,13 @@ Nothing is synthesized while the app runs, and no text is sent to a speech servi
 ## Getting the audio into your installation
 The published `murmeli-frontend` image already contains the narration, so there is nothing to do.
 
-The rendered clips are not in the Git repository. They are published as a GitHub release asset (tag `audio-<version>`), and `content/audio.lock.json` pins that asset by URL and SHA-256. The image build in CI downloads it into `content/audio` before building the frontend. If you build the image yourself, run this first:
+The rendered clips are not in the Git repository. They are published as a GitHub release asset (tag `audio-<version>`), and `content/audio.lock.json` pins that asset by URL and SHA-256. The frontend image build downloads that asset and checks its checksum, so an image you build yourself contains the same narration:
 
 ```bash
-npm run audio:fetch    # downloads and checks the locked set into content/audio
 docker compose build frontend
 ```
 
-Without `content/audio`, Murmeli works normally, but the speaker buttons stay hidden.
+The build needs access to `github.com`, and it fails if the download (retried up to three times) or the checksum check fails. It always uses the locked set, never a local `content/audio`. Docker caches the download until the lock file changes.
 
 To use a different set without rebuilding the image, for example your own render, mount it into the frontend container. In `docker-compose.override.yml`:
 

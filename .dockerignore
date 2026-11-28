@@ -19,5 +19,6 @@ frontend/public/audio
 **/lighthouse-reports
 frontend/public/audio.tmp-*
 frontend/public/audio.old-*
+content/audio
 content/audio.tmp-*
 content/audio.old-*
