@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import type { ClockChoice } from '@murmeli/content';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../../../shared/icon/icon';
 import { Speak } from '../../../shared/speak/speak';
 import { ExerciseBase } from '../shared/exercise-base';
@@ -36,7 +35,6 @@ import { ClockFace } from './clock-face';
               [class.mu-choice--selected]="choice.id === picked()"
               [class.mu-choice--revealed]="choice.id === revealId()"
               [attr.aria-disabled]="locked() ? 'true' : null"
-              [attr.aria-label]="ariaLabel(choice)"
               [attr.data-testid]="'choice-' + choice.id"
               [attr.data-value]="choice.label"
               [style.--mu-choice-tint]="'var(--mu-avatar-bg-' + ((i % 9) + 1) + ')'"
@@ -46,10 +44,14 @@ import { ClockFace } from './clock-face';
                 choice.label
               }}</span>
               @if (choice.digital) {
+                <span class="mu-visually-hidden">, </span>
                 <span class="digital">{{ choice.digital }}</span>
               }
               @if (choice.id === revealId()) {
                 <span class="mu-choice__badge"><mu-icon name="check" /></span>
+                <span class="mu-visually-hidden"
+                  >, {{ 'learn.player.correctLabel' | transloco }}</span
+                >
                 @if (pointing()) {
                   <mu-pointer />
                 }
@@ -120,19 +122,11 @@ import { ClockFace } from './clock-face';
   `,
 })
 export class Clock extends ExerciseBase<'clock'> {
-  private readonly transloco = inject(TranslocoService);
   protected readonly picked = signal<string | null>(null);
   protected readonly revealId = computed(() => this.reveal()?.choiceId ?? null);
 
   protected isDigital(label: string): boolean {
     return /^\d{1,2}:\d{2}$/.test(label);
-  }
-
-  protected ariaLabel(choice: ClockChoice): string {
-    const label = choice.digital ? `${choice.label}, ${choice.digital}` : choice.label;
-    return choice.id === this.revealId()
-      ? `${label}, ${this.transloco.translate('learn.player.correctLabel')}`
-      : label;
   }
 
   protected pick(id: string): void {

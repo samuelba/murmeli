@@ -50,9 +50,8 @@ describe('Clock', () => {
   it('shows words and digital labels and answers on tap', async () => {
     const { element, click, answers } = await renderExercise(Clock, { payload: PAYLOADS.clock });
     const choice = byTestId(element, 'choice-k1');
-    expect(choice.textContent).toContain('halb drei');
-    expect(choice.textContent).toContain('2:30');
-    expect(choice.getAttribute('aria-label')).toBe('halb drei, 2:30');
+    expect(choice.textContent).toBe('halb drei, 2:30');
+    expect(choice.hasAttribute('aria-label')).toBe(false);
     await click('choice-k1');
     expect(choice.classList).toContain('mu-choice--selected');
     expect(answers).toEqual([{ choiceId: 'k1' }]);
@@ -79,7 +78,8 @@ describe('Clock', () => {
     await update({ reveal: { choiceId: 'a' }, cue: { tapAnswer: true } });
     const revealed = byTestId(element, 'choice-a');
     expect(revealed.classList).toContain('mu-choice--revealed');
-    expect(revealed.getAttribute('aria-label')).toBe('4:10, Richtig');
+    expect(revealed.textContent).toBe('4:10, Richtig');
+    expect(revealed.hasAttribute('aria-label')).toBe(false);
     expect(byTestId(element, 'demo-pointer')).toBeTruthy();
   });
 
