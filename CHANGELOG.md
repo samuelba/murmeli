@@ -5,16 +5,14 @@
 
 ### Features
 
-* add an admin preview page for every exercise ([a052648](https://github.com/samuelba/murmeli/commit/a052648dd458c8d14eb7d440069fa12741982a1a))
-* **audio:** tune stubborn clips per text and accept hand-picked takes ([2e0ac3c](https://github.com/samuelba/murmeli/commit/2e0ac3c33389a3a6b20439cd0b884dddebc48e91))
-* **audio:** tune stubborn clips per text and accept hand-picked takes ([7ae9619](https://github.com/samuelba/murmeli/commit/7ae961942a17ecb5c940df85f9171ff7e161e1bb))
+* add an admin preview page for every exercise (@samuelba) ([a052648](https://github.com/samuelba/murmeli/commit/a052648dd458c8d14eb7d440069fa12741982a1a))
+* **audio:** tune stubborn clips per text and accept hand-picked takes (@samuelba) ([7ae9619](https://github.com/samuelba/murmeli/commit/7ae961942a17ecb5c940df85f9171ff7e161e1bb))
 
 
 ### Bug Fixes
 
-* **audio:** accept transcript equivalents and flag silent clips ([6483512](https://github.com/samuelba/murmeli/commit/648351224ac6772e8663cc448ec05b34c38e7291))
-* **audio:** accept transcript equivalents and flag silent clips ([c8d59f6](https://github.com/samuelba/murmeli/commit/c8d59f651decfb4d04c0b5f06bb1e9307ae819e9))
-* **frontend:** name clock choices by their text, not an aria-label ([c63ec53](https://github.com/samuelba/murmeli/commit/c63ec532c2f1dc6c2f166ccb90702b099d7287d6))
+* **audio:** accept transcript equivalents and flag silent clips (@samuelba) ([c8d59f6](https://github.com/samuelba/murmeli/commit/c8d59f651decfb4d04c0b5f06bb1e9307ae819e9))
+* **frontend:** name clock choices by their text, not an aria-label (@samuelba) ([c63ec53](https://github.com/samuelba/murmeli/commit/c63ec532c2f1dc6c2f166ccb90702b099d7287d6))
 
 ## [0.3.0](https://github.com/samuelba/murmeli/compare/v0.2.0...v0.3.0) (2026-11-28)
 
