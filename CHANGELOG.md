@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/samuelba/murmeli/compare/v0.2.0...v0.3.0) (2026-11-28)
+
+
+### Features
+
+* **content:** add the calendar exercise type ([566303d](https://github.com/samuelba/murmeli/commit/566303d74c9fa380c7c5e1b83dcc350fa19937f1))
+* **content:** add the Wochenweg and Jahreskreis calendar worlds ([813fcba](https://github.com/samuelba/murmeli/commit/813fcba01195017fd1db8c5606152434f4ac36a8))
+* **frontend:** add the calendar exercise widget ([8e6e7d5](https://github.com/samuelba/murmeli/commit/8e6e7d5ce821b473cedb80b76da1713ef35730ca))
+
+
+### Bug Fixes
+
+* **content:** show spoken hour words in the first clock level ([7078fab](https://github.com/samuelba/murmeli/commit/7078fabdb7d303376b6dc39ae177a9f1582df9cb))
+* **frontend:** count along the numbers on the clock ([848cfaa](https://github.com/samuelba/murmeli/commit/848cfaaeccb64c401bc00b3df5bd6afc1a8cfc22))
+* **frontend:** fade the crocodile's teeth and eyes on relation signs ([2ad6cc9](https://github.com/samuelba/murmeli/commit/2ad6cc990bfd77c62cfade59327f647c0dba0579))
+* **frontend:** fade the crocodile's teeth and eyes on relation signs ([88a89f1](https://github.com/samuelba/murmeli/commit/88a89f19ad3c3ded49b45f0aea23cd521e3533c2))
+
 ## [0.2.0](https://github.com/samuelba/murmeli/compare/v0.1.0...v0.2.0) (2026-11-28)
 
 
