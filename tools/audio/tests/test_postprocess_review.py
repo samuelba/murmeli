@@ -39,6 +39,25 @@ def test_postprocess_trims_normalizes_and_caches(paths: Paths) -> None:
     assert postprocess([task], paths, state, force=True) == 1
 
 
+@needs_ffmpeg
+def test_postprocess_flags_a_clip_that_is_silent_after_trimming(paths: Paths) -> None:
+    silent, audible = paths.root / "silent.wav", paths.root / "audible.wav"
+    write_tone(silent, seconds=0.0, lead=0.12)
+    write_tone(audible, seconds=0.6, lead=0.3)
+    state = StateStore(paths.state_file)
+    state.update("silent", status="ok", file="en-US/silent.opus", duration_ms=500)
+    (paths.out / "en-US").mkdir(parents=True)
+    (paths.out / "en-US" / "silent.opus").write_bytes(b"old")
+    tasks = [PostTask("silent", "en-US", silent), PostTask("audible", "en-US", audible)]
+    assert postprocess(tasks, paths, state) == 1
+    entry = state.get("silent")
+    assert entry["status"] == "flagged" and entry["post_error"] == "silent"
+    assert entry["file"] is None and entry["duration_ms"] is None
+    assert not (paths.out / "en-US" / "silent.opus").exists()
+    assert (paths.out / "en-US" / "audible.opus").exists()
+    assert postprocess(tasks, paths, state) == 0
+
+
 def _loudness(file) -> float:
     result = subprocess.run(
         [

@@ -85,6 +85,12 @@ LETTER_ALIASES = {
         "doubleu": "w",
     },
 }
+# Transcript spellings of the same sound. Applied to the transcript only, and only towards a word
+# the expected text contains, so "sense" never stands in for "cents" in an unrelated sentence.
+SOUND_ALIKE = {
+    "de": {"wahl": "wal", "buss": "bus", "tee": "t", "ah": "a", "äh": "ä", "oi": "eu", "i": "ie"},
+    "en": {"son": "sun", "sense": "cents", "scents": "cents", "brooke": "brook", "mermeli": "murmeli", "mermelli": "murmeli", "mei": "may"},
+}
 SYMBOLS = {
     "de": {"+": " plus ", "×": " mal ", "*": " mal ", "÷": " geteilt durch ", "=": " gleich "},
     "en": {"+": " plus ", "×": " times ", "*": " times ", "÷": " divided by ", "=": " equals "},
@@ -93,6 +99,8 @@ THOUSANDS_SEP = re.compile(r"(?<=\d)['’.,](?=\d{3}\b)")
 MINUS = re.compile(r"(?<=\d)\s*[-−]\s*(?=\d)")
 NUMBER = re.compile(r"\d+")
 DOUBLE_U = re.compile(r"\bdouble[\s-]+(?:u|you)\b")
+DOLLARS = re.compile(r"\$\s*(\d+)")
+DE_ONE = re.compile(r"\b1\b(?![.'’,]?\d)")
 
 
 def _lang(locale: str) -> str:
@@ -111,6 +119,8 @@ def tokens(text: str, locale: str) -> list[str]:
     value = MINUS.sub(" minus ", value)
     if lang == "de":
         value = value.replace("ph", "f")
+    else:
+        value = DOLLARS.sub(r" \1 dollars ", value)
     for symbol, word in SYMBOLS[lang].items():
         value = value.replace(symbol, word)
     value = NUMBER.sub(lambda m: f" {_number(m.group(), locale)} ", value)
@@ -136,9 +146,21 @@ def edit_distance(ref: list[str], hyp: list[str]) -> int:
     return previous[-1]
 
 
+def readings(transcript: str, locale: str) -> list[str]:
+    """ASR writes "1 Uhr" for "ein Uhr": the transcript plus that reading."""
+    if _lang(locale) == "de":
+        return list(dict.fromkeys([transcript, DE_ONE.sub("ein", transcript)]))
+    return [transcript]
+
+
 def wer(reference: str, hypothesis: str, locale: str) -> float:
+    return min(_wer(reference, reading, locale) for reading in readings(hypothesis, locale))
+
+
+def _wer(reference: str, hypothesis: str, locale: str) -> float:
     ref = normalize(reference, locale)
-    hyp = normalize(hypothesis, locale)
+    alike = SOUND_ALIKE[_lang(locale)]
+    hyp = [alike[t] if alike.get(t) in ref else t for t in normalize(hypothesis, locale)]
     if not ref:
         return 0.0 if not hyp else 1.0
     if "".join(tokens(reference, locale)) == "".join(tokens(hypothesis, locale)):
