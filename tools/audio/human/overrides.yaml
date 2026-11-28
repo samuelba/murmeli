@@ -1,6 +1,8 @@
-# Human recordings take precedence over TTS clips.
-# locale -> { exact text: file in human/<locale>/ }, e.g.
+# Human recordings and hand-picked TTS takes take precedence over rendered clips.
+# locale -> { exact text: file in human/<locale>/ }, or { file, voice } for a TTS take, e.g.
 #   de-CH:
 #     "M wie Maus": m-wie-maus.wav
-de-CH: {}
+de-CH:
+  # Qwen reads "Ch" as letter names. The /x/ is the voice saying Russian "Хх." spliced before "wie Buch.".
+  "Ch wie Buch": {file: ch-wie-buch.wav, voice: de-CH-c1-5f3596-timbre}
 en-US: {}

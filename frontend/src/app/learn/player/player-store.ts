@@ -9,12 +9,11 @@ import { KidBadges } from '../badges/kid-badges.service';
 import { LearnContent } from '../content/learn-content';
 import { LearnApi } from '../learn-api.service';
 import { BreakTimer } from './break-timer';
-import { cueDuration } from './demo-timing';
+import { DemoPlayback } from './demo-playback';
 import {
   AgainReason,
   AnyAnswer,
   DAILY_LIMIT_REACHED,
-  DemoAction,
   FinishRunResponse,
   HintKey,
   MapResponse,
@@ -53,17 +52,6 @@ export interface Unlocked {
 }
 
 export const MAX_ATTEMPTS = 2;
-const DEMO_MIN_STEP_MS = 1800;
-const DEMO_MS_PER_CHAR = 55;
-const REVEALING: readonly (keyof DemoAction)[] = [
-  'tapAnswer',
-  'fillBlank',
-  'placeTiles',
-  'hop',
-  'clap',
-  'trace',
-  'placeCoins',
-];
 
 function outcomeOf(progress: RunItemProgress | undefined): Outcome | null {
   if (progress?.correct) {
@@ -78,10 +66,6 @@ export function againKey(again: AgainReason | undefined): string | null {
     return 'kid.practice.againReview';
   }
   return again === 'repeat' ? 'kid.practice.againRepeat' : null;
-}
-
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /** The next playable level in the same world; after a finished world, the next one on the trail. */
@@ -125,7 +109,6 @@ export class PlayerStore {
   private readonly document = inject(DOCUMENT);
   private readonly transloco = inject(TranslocoService);
 
-  private demoGeneration = 0;
   private runGeneration = 0;
   private retryAction: (() => Promise<void>) | null = null;
 
@@ -144,8 +127,6 @@ export class PlayerStore {
   readonly results = signal<FinishRunResponse | null>(null);
   readonly unlocked = signal<Unlocked | null>(null);
   readonly error = signal<ErrorMessage | null>(null);
-  readonly demoStep = signal(-1);
-  readonly demoDone = signal(false);
   /** The first demo bubble is read through focus; later ones and replays through a live region. */
   readonly demoReplayed = signal(false);
 
@@ -161,25 +142,22 @@ export class PlayerStore {
   /** Changes for every new item and every retry, so the exercise starts fresh. */
   readonly itemKey = computed(() => `${this.index()}:${this.attempt()}`);
   readonly hintText = computed(() => this.content.hint(this.hint()));
-  readonly demoCue = computed<DemoAction | null>(() => {
-    const steps = this.demo()?.steps ?? [];
-    return steps[this.demoStep()]?.action ?? null;
-  });
-  readonly demoSay = computed(() => this.demo()?.steps[this.demoStep()]?.say ?? '');
+  private readonly playback = new DemoPlayback(
+    () => this.demo(),
+    (text) => this.audio.narrate(text),
+  );
+  readonly demoStep = this.playback.step;
+  readonly demoDone = this.playback.done;
+  readonly demoCue = this.playback.cue;
+  readonly demoSay = this.playback.say;
+  readonly demoReveal = this.playback.reveal;
   readonly demoAnnouncement = computed(() =>
     this.demoStep() > 0 || this.demoReplayed() ? this.demoSay() : '',
   );
-  readonly demoReveal = computed<AnyAnswer | null>(() => {
-    const demo = this.demo();
-    const shown = demo?.steps
-      .slice(0, this.demoStep() + 1)
-      .some((step) => REVEALING.some((key) => step.action[key] !== undefined));
-    return demo && (shown || this.demoDone()) ? demo.answer : null;
-  });
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.demoGeneration += 1;
+      this.playback.stop();
       this.audio.stop();
     });
   }
@@ -223,19 +201,19 @@ export class PlayerStore {
     this.audio.stop();
     this.demoReplayed.set(false);
     this.phase.set('demo');
-    void this.playDemo();
+    void this.playback.play();
   }
 
   replayDemo(): void {
     this.demoReplayed.set(true);
-    void this.playDemo();
+    void this.playback.play();
   }
 
   closeDemo(): void {
     if (this.phase() !== 'demo') {
       return;
     }
-    this.demoGeneration += 1;
+    this.playback.stop();
     this.audio.stop();
     this.enterItem();
   }
@@ -377,7 +355,7 @@ export class PlayerStore {
 
   private reset(): void {
     this.runGeneration += 1;
-    this.demoGeneration += 1;
+    this.playback.stop();
     this.run.set(null);
     this.index.set(0);
     this.attempt.set(1);
@@ -387,8 +365,7 @@ export class PlayerStore {
     this.results.set(null);
     this.unlocked.set(null);
     this.error.set(null);
-    this.demoStep.set(-1);
-    this.demoDone.set(false);
+    this.playback.reset();
     this.demoReplayed.set(false);
   }
 
@@ -441,26 +418,6 @@ export class PlayerStore {
     this.feedback.set({ kind, phrase, solution });
     this.phase.set('feedback');
     void this.audio.narrate(phrase);
-  }
-
-  private async playDemo(): Promise<void> {
-    const demo = this.demo();
-    if (!demo) {
-      return;
-    }
-    const generation = ++this.demoGeneration;
-    this.demoDone.set(false);
-    for (const [index, step] of demo.steps.entries()) {
-      this.demoStep.set(index);
-      const minimum =
-        Math.max(DEMO_MIN_STEP_MS, step.say.length * DEMO_MS_PER_CHAR) +
-        cueDuration(demo.type, step.action, demo.payload, demo.answer);
-      await Promise.all([this.audio.narrate(step.say), wait(minimum)]);
-      if (generation !== this.demoGeneration) {
-        return;
-      }
-    }
-    this.demoDone.set(true);
   }
 
   private async unlockedAfter(results: FinishRunResponse): Promise<Unlocked> {

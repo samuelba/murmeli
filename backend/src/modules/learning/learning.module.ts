@@ -15,6 +15,8 @@ import { LearningController } from './learning.controller';
 import { LearningSettings } from './learning.settings';
 import { ParentProgressController } from './parent/parent-progress.controller';
 import { ParentProgressService } from './parent/parent-progress.service';
+import { PreviewController } from './preview/preview.controller';
+import { PreviewService } from './preview/preview.service';
 import { PracticeRecorder } from './practice/practice-recorder';
 import { PracticeService } from './practice/practice.service';
 import { PracticeStore } from './practice/practice.store';
@@ -39,7 +41,11 @@ import { RunStore } from './runs/run-store';
       PracticeReviewEntity,
     ]),
   ],
-  controllers: [LearningController, ParentProgressController],
+  controllers: [
+    LearningController,
+    ParentProgressController,
+    PreviewController,
+  ],
   providers: [
     CurriculumProvider,
     LearningSettings,
@@ -52,6 +58,7 @@ import { RunStore } from './runs/run-store';
     RunService,
     ParentProgressService,
     ProgressExportService,
+    PreviewService,
   ],
   exports: [ProgressExportService],
 })

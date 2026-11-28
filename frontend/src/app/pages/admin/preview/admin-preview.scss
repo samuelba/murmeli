@@ -1,0 +1,122 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mu-space-4);
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mu-space-3);
+  padding: var(--mu-space-3);
+  border-radius: var(--mu-radius-lg);
+  background: var(--mu-color-surface-raised);
+  box-shadow: var(--mu-shadow-card);
+}
+
+.locales {
+  display: flex;
+  gap: var(--mu-space-1);
+
+  button {
+    min-height: var(--mu-touch-adult);
+  }
+
+  .active {
+    background: var(--mu-color-secondary);
+    color: var(--mu-color-on-secondary);
+  }
+}
+
+.summary,
+.intro {
+  margin: 0;
+}
+
+.summary {
+  font-weight: 700;
+}
+
+.warning,
+.failure {
+  margin: 0;
+  padding: var(--mu-space-3);
+  border-radius: var(--mu-radius-md);
+  border: 2px solid var(--mu-color-error-text);
+  color: var(--mu-color-error-text);
+  font-weight: 700;
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mu-space-1);
+
+  button {
+    min-height: var(--mu-touch-adult);
+  }
+}
+
+.phrases {
+  padding: var(--mu-space-3);
+  border-radius: var(--mu-radius-lg);
+  background: var(--mu-color-surface);
+
+  summary {
+    min-height: var(--mu-touch-adult);
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mu-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mu-space-2);
+  }
+}
+
+.track,
+.world,
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mu-space-3);
+}
+
+h2,
+h3,
+h4 {
+  margin: 0;
+}
+
+.world {
+  scroll-margin-top: 140px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: var(--mu-space-4);
+}
+
+.placeholder {
+  min-height: 360px;
+  border-radius: var(--mu-radius-lg);
+  background: var(--mu-color-surface-alt);
+}

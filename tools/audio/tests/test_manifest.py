@@ -6,6 +6,7 @@ from murmeli_audio.config import Paths
 from murmeli_audio.jobs import Candidate, build_jobs, job_key
 from murmeli_audio.manifest import build_manifest, post_tasks, write_manifest
 from murmeli_audio.overrides import load_overrides
+from murmeli_audio.review import rows
 from murmeli_audio.state import StateStore
 
 from .conftest import write_tone
@@ -91,6 +92,39 @@ def test_human_override_takes_precedence(paths: Paths) -> None:
     de = build_manifest(jobs, state, humans)["locales"]["de-CH"]
     assert de[maus_job.key]["status"] == "human" and de[maus_job.key]["engine"] == "human"
     assert de[humans[1].key]["text"] == "Sch"
+
+
+def test_curated_tts_take_is_published_as_the_voice(paths: Paths) -> None:
+    jobs, state = _setup(paths)
+    (paths.voices / "de-CH" / "vd").mkdir(parents=True)
+    (paths.voices / "de-CH" / "vd" / "meta.json").write_text('{"ref_text": "x"}')
+    _human(
+        paths,
+        {"de-CH": {"M wie Maus": {"file": "m.wav", "voice": "vd"}, "Sch": {"file": "sch.wav", "voice": "nope"}}},
+        {"de-CH/m.wav": "", "de-CH/sch.wav": ""},
+    )
+    humans = load_overrides(paths, jobs)
+    assert [(h.text, h.voice) for h in humans] == [("M wie Maus", "vd"), ("Sch", "nope")]
+    assert [h.status for h in humans] == ["ok", "ok"]
+    clip = humans[0]
+    maus = next(j for j in jobs if j.text == "M wie Maus")
+    assert clip.key == maus.key
+    state.update(clip.key, post_origin="human", post_sha=clip.sha256, file=f"de-CH/{clip.key}.opus", duration_ms=500)
+    entry = build_manifest(jobs, state, humans)["locales"]["de-CH"][clip.key]
+    assert (entry["status"], entry["engine"], entry["voice"]) == ("ok", maus.engine, "vd")
+    assert entry["sources"] == list(maus.sources)
+    assert {r["job"].text: r["status"] for r in rows(jobs, state, paths, humans)}["M wie Maus"] == "ok"
+
+
+def test_malformed_override_values_are_skipped(paths: Paths, caplog) -> None:
+    jobs, _ = _setup(paths)
+    _human(
+        paths,
+        {"de-CH": {"M wie Maus": {"voice": "vd"}, "Sch": {"file": "sch.wav", "voice": None}, "X": ["x.wav"]}},
+        {"de-CH/sch.wav": ""},
+    )
+    assert load_overrides(paths, jobs) == []
+    assert caplog.text.count("needs a file name") == 2 and "voice must be a voice id" in caplog.text
 
 
 def test_stale_human_encode_is_not_published_as_tts(paths: Paths) -> None:

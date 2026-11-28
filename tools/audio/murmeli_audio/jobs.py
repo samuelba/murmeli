@@ -2,9 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .tuning import Tuning
 
 KEY_LENGTH = 16
 
@@ -83,14 +87,19 @@ def build_jobs(
     voices: dict[str, str],
     engine: str,
     engine_version: str,
+    tuning: Mapping[tuple[str, str], Tuning] | None = None,
 ) -> list[Job]:
+    tuning = tuning or {}
     merged: dict[tuple[str, str, str], list[Candidate]] = {}
     for cand in candidates:
-        merged.setdefault((cand.locale, cand.text, cand.spoken), []).append(cand)
+        tuned = tuning.get((cand.locale, cand.text))
+        spoken = tuned.speak if tuned and tuned.speak else cand.spoken
+        merged.setdefault((cand.locale, cand.text, spoken), []).append(cand)
     jobs = []
     for (locale, text, spoken), group in merged.items():
         speak = spoken if spoken != text else None
-        voice = voices[locale]
+        tuned = tuning.get((locale, text))
+        voice = tuned.voice if tuned and tuned.voice else voices[locale]
         jobs.append(
             Job(
                 key=job_key(locale, text, voice, engine, engine_version, speak),

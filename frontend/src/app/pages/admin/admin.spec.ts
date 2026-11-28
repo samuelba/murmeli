@@ -63,7 +63,7 @@ describe('admin area', () => {
   it('renders the admin navigation', async () => {
     const { element } = await renderComponent(AdminShell);
     expect(byTestId(element, 'admin-nav-users').getAttribute('href')).toBe('/admin/users');
-    expect(element.querySelectorAll('nav a').length).toBe(5);
+    expect(element.querySelectorAll('nav a').length).toBe(6);
   });
 
   it('shows the stats cards', async () => {

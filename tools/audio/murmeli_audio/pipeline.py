@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from . import engines
@@ -15,6 +15,7 @@ from .postprocess import postprocess
 from .render import RenderStats, pending, render_jobs, rerender, select
 from .review import rows, write_review
 from .state import StateStore
+from .tuning import load_tuning, unmatched
 from .verify import Transcriber, VerifySummary, rescore, verify
 from .voices import load_selected
 
@@ -37,7 +38,13 @@ def run_extract(ctx: Context, extractors: Sequence[str] = ()) -> list[Job]:
     engine = make_engine(ctx)
     selected = load_selected(ctx.paths)
     voices = {locale: engine.voice_id(locale, selected) for locale in LOCALES}
-    jobs = build_jobs(collect(ctx.paths, extractors), voices, engine.name, engine.version)
+    uses_voice_folders = engine.name == "qwen3"
+    tuning = load_tuning(ctx.paths, check_voices=uses_voice_folders)
+    if not uses_voice_folders:
+        tuning = {key: replace(t, voice=None) for key, t in tuning.items() if t.speak}
+    jobs = build_jobs(collect(ctx.paths, extractors), voices, engine.name, engine.version, tuning)
+    for locale, text in unmatched(tuning, jobs):
+        log.warning("tuning.yaml: %s %r matches no clip", locale, text)
     write_jobs(ctx.paths.jobs_file, jobs)
     log.info("wrote %d jobs to %s", len(jobs), ctx.paths.jobs_file)
     return jobs

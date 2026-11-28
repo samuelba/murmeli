@@ -23,6 +23,8 @@ npm run start:dev       # http://localhost:3000/api
 
 To try every level without playing through the trail, set `LEARNING_UNLOCK_ALL=true` in `backend/.env`. Every world and level is then open for every kid. The backend refuses to start with it when `NODE_ENV=production`.
 
+To check every exercise type, its pictures and its audio on one page, sign in as an admin and open **Administration → Preview** (`/admin/preview`). It works in production too and stores nothing.
+
 ## Frontend
 ```bash
 cd frontend
@@ -57,7 +59,7 @@ cd tools/audio
 ./run.sh build        # build the GPU image (Qwen3-TTS, faster-whisper, ffmpeg)
 ./run.sh all          # extract → render → ASR verify → loudness/Opus → manifest → review.html
 ```
-1. Listen to the flagged clips in `tools/audio/out/review.html`, then `approve` or `reroll` them.
+1. Listen to the flagged clips in `tools/audio/out/review.html`, then `approve` or `reroll` them. Texts that stay flagged get another spoken form or voice in `tools/audio/tuning.yaml`.
 2. Human recordings in `tools/audio/human/` always take precedence over generated clips.
 3. Edit lexicon words in `content/lexicon/`. `tools/audio/lexicon` is only a fallback copy.
 4. Publish the set with `npm run audio:publish` (needs a signed-in `gh`). It uploads the clips as the GitHub release asset `audio-<manifest version>` and updates `content/audio.lock.json`. Commit the lock file. The clips stay out of Git, because jj does not support Git LFS.

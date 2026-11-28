@@ -54,6 +54,24 @@ Email itself (SMTP) is configured in `.env`, not in the UI. See [Set up email](.
 
 The log never contains kid nicknames, passwords or tokens. IP addresses are cut to the first three parts of an IPv4 address (/24) or the first three groups of an IPv6 address (/48). When an account is deleted, its entries lose every reference to the account, its kids and its IPs. Entries older than 180 days are deleted every night.
 
+## Preview
+**Administration → Preview** shows every exercise of the curriculum on one long page. It is meant for checking content, audio and pictures after an update, without playing through levels as a kid. Nothing on this page is saved: no runs, progress, stars or badges.
+
+- **Language buttons** (`de-CH`, `en-US`) choose the content and its audio. The page language follows while the preview is open.
+- Each level shows its **demo** (the "show me how" that a kid sees before the first run) and one exercise per generator of the level. **Play demo** runs the demo with its narration.
+- On each exercise card:
+  - The speaker button plays the prompt.
+  - **Solve the exercise** to check the answer the same way the server checks a kid's answer. The card shows **Correct** or **Not correct**, with the hint.
+  - **Show solution** reveals the answer, **Reset** starts the exercise again, and **New variant** generates the same exercise type with new numbers or words.
+  - **Copy source** copies the level, the generator and the seed, for a bug report.
+- **Red flags** show problems:
+  - **No audio** marks a line that has no clip in the audio manifest. The **Feedback and hints** list at the top checks the feedback phrases and hint texts the same way.
+  - **Picture did not load** marks a picture that failed to load.
+  - **Generator failed** marks a part of a level that could not make an exercise.
+- The bar at the top filters by **Exercise type**, **Track** and **Level** (id or title). **Only problems** hides everything without a red flag. The line below counts levels, exercises and problems.
+
+Every exercise uses a fixed seed, so the page looks the same on every visit until the content changes. Cards are only drawn when you scroll to them, so a picture problem is counted once its card has been on screen.
+
 ## Things only the server operator can do
 - Change secrets, SMTP and rate limits: edit `.env` and run `docker compose up -d`. See the [configuration reference](../reference/configuration.md).
 - Back up and restore the database: see [Backups](../deployment/backups.md).

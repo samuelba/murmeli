@@ -42,11 +42,12 @@ r.hidden=!(f==='all'||r.dataset.status===f||r.dataset.locale===f)})}));
 def rows(
     jobs: Sequence[Job], state: StateStore, paths: Paths, humans: Sequence[HumanClip]
 ) -> list[dict[str, Any]]:
-    human_keys = {h.key: h for h in humans}
+    humans_by_key = {h.key: h for h in humans}
     result = []
     for job in jobs:
         entry = state.get(job.key) or {}
-        status = "human" if job.key in human_keys else entry.get("status")
+        clip = humans_by_key.get(job.key)
+        status = clip.status if clip else entry.get("status")
         if not status:
             continue
         result.append({"job": job, "entry": entry, "status": status, "audio": _audio(entry, paths)})
