@@ -55,7 +55,7 @@ cd tools/audio
 The pipeline collects every text a kid can hear from `content/` and the app's translation files. It is incremental: a clip's key is a hash of its text, language, voice and model, so after a content change only new or changed texts are rendered. Then:
 
 1. Open `tools/audio/out/review.html` and listen to the flagged and new clips.
-2. Keep a clip with `./run.sh approve <key>`, or render it again with `./run.sh reroll <key>`. The app never plays a flagged clip, so a prompt that uses one has a gap. `./run.sh check` lists what is still missing or flagged and fails until nothing is left; `all`, `reroll` and `approve` run it at the end.
+2. Keep a clip with `./run.sh approve <key>`, or render it again with `./run.sh reroll <key>`. When a text stays flagged after several re-rolls, give it another spoken form or voice in `tools/audio/tuning.yaml` (see the tool README). The app never plays a flagged clip, so a prompt that uses one has a gap. `./run.sh check` lists what is still missing or flagged and fails until nothing is left; `all`, `reroll` and `approve` run it at the end.
 3. Publish the set so the next image build contains it: `npm run audio:publish` (from the repository root, with the GitHub CLI signed in). It packs the manifest and every clip that isn't flagged from `tools/audio/out/`, uploads them as the release asset `audio-<manifest version>`, updates `content/audio.lock.json` and installs the set into `content/audio`. Commit the lock file. `npm run audio:publish -- --dry-run` only packs the set and shows its size. For a single installation, you can instead mount the result as shown above.
 
 To change the narrator, generate candidates with `./run.sh design-voice --count 3`, pick one in `tools/audio/voices/selected.json`, and run `./run.sh all` again. A new voice renders every clip again. If a voice sounds right but speaks too choppily, a copy of it in timbre-only mode keeps the voice and drops the rhythm of its reference clip (see the tool README).
@@ -75,4 +75,4 @@ Any clip can be replaced by a recording of a person, for example isolated sounds
 
 3. Run `./run.sh postprocess && ./run.sh manifest`.
 
-A recording always wins over the generated clip with the same text, keeps the same key, and gets the same trimming, loudness and Opus encoding. Only record adults who have agreed in writing that their voice may be used.
+A recording always wins over the generated clip with the same text, keeps the same key, and gets the same trimming, loudness and Opus encoding. The same file also accepts a hand-picked AI take for a text that no re-render gets right, as `"text": {file: name.wav, voice: <voice id>}`. The manifest then lists it with that voice instead of as a human recording. Only record adults who have agreed in writing that their voice may be used.

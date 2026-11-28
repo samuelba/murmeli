@@ -59,7 +59,7 @@ cd tools/audio
 ./run.sh build        # build the GPU image (Qwen3-TTS, faster-whisper, ffmpeg)
 ./run.sh all          # extract → render → ASR verify → loudness/Opus → manifest → review.html
 ```
-1. Listen to the flagged clips in `tools/audio/out/review.html`, then `approve` or `reroll` them.
+1. Listen to the flagged clips in `tools/audio/out/review.html`, then `approve` or `reroll` them. Texts that stay flagged get another spoken form or voice in `tools/audio/tuning.yaml`.
 2. Human recordings in `tools/audio/human/` always take precedence over generated clips.
 3. Edit lexicon words in `content/lexicon/`. `tools/audio/lexicon` is only a fallback copy.
 4. Publish the set with `npm run audio:publish` (needs a signed-in `gh`). It uploads the clips as the GitHub release asset `audio-<manifest version>` and updates `content/audio.lock.json`. Commit the lock file. The clips stay out of Git, because jj does not support Git LFS.

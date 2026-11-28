@@ -51,7 +51,8 @@ def build_manifest(
     for clip in humans:
         entry = state.get(clip.key) or {}
         if entry.get("post_origin") == HUMAN and entry.get("post_sha") == clip.sha256 and entry.get("file"):
-            locales[clip.locale][clip.key] = _entry(clip.text, entry, HUMAN, HUMAN, HUMAN, ())
+            voice = clip.voice or HUMAN
+            locales[clip.locale][clip.key] = _entry(clip.text, entry, clip.engine, voice, clip.status, clip.sources)
     ordered = {loc: dict(sorted(clips.items())) for loc, clips in locales.items()}
     version = hashlib.sha256(json.dumps(ordered, sort_keys=True).encode()).hexdigest()[:12]
     return {

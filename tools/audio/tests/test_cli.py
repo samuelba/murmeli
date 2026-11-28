@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -176,3 +177,23 @@ def test_parser_has_all_commands() -> None:
             parser.parse_args([command, "k"] if command in ("reroll", "approve") else [command]).command
             == command
         )
+
+
+def _tuning(paths: Paths) -> None:
+    (paths.voices / "de-CH" / "alt").mkdir(parents=True)
+    (paths.voices / "de-CH" / "alt" / "meta.json").write_text('{"ref_text": "x"}')
+    (paths.root / "tuning.yaml").write_text(
+        'de-CH:\n  "Zahlenwiese": {speak: "Zahlen-Wiese.", voice: alt}\n  "Super!": {voice: alt}\n'
+    )
+
+
+def test_extract_applies_tuning_voices_only_for_qwen(ctx: Context, monkeypatch, fake_engine) -> None:
+    _selected(ctx.paths)
+    _tuning(ctx.paths)
+    jobs = {j.text: j for j in pipeline.run_extract(ctx) if j.locale == "de-CH"}
+    assert (jobs["Zahlenwiese"].spoken, jobs["Zahlenwiese"].voice) == ("Zahlen-Wiese.", "vd")
+
+    qwen = type("FakeQwen", (fake_engine,), {"name": "qwen3"})
+    monkeypatch.setitem(pipeline.engines._REGISTRY, "qwen3", qwen)
+    jobs = {j.text: j for j in pipeline.run_extract(replace(ctx, engine="qwen3")) if j.locale == "de-CH"}
+    assert (jobs["Zahlenwiese"].spoken, jobs["Zahlenwiese"].voice) == ("Zahlen-Wiese.", "alt")

@@ -134,6 +134,23 @@ sentence is choppy.
 
 Commit `voices/` (the reference clips are small) so every later render uses the same narrator.
 
+## Per-clip tuning
+
+Some texts stay flagged however often they are re-rolled: very short words ("Kuh" comes out as
+"Cool"), grapheme names ("Ich tippe auf Sch.") or Swiss words Whisper doesn't know. `tuning.yaml`
+changes how one exact text is rendered, without touching the content or what the app looks up:
+
+```yaml
+de-CH:
+  "Kuh": {speak: "Kuh."}                       # what the TTS reads instead of the text
+  "Ohr": {voice: de-CH-c1-5f3596}              # another folder in voices/<locale>/
+```
+
+`speak` replaces the content's spoken form (also a lexicon `speak`), and `verify` accepts a transcript
+that matches either the spoken form or the text. `voice` applies to the qwen3 engine only. Both are part
+of the job key, so `./run.sh all` renders just the tuned clips again. Quote every text. Unknown fields,
+locales or voices stop `extract` with an error, and an entry that matches no clip is logged as a warning.
+
 ## Human recordings
 
 Isolated sounds and anything the TTS model can't get right can be recorded by a person:
@@ -149,6 +166,18 @@ Isolated sounds and anything the TTS model can't get right can be recorded by a 
 A recording takes precedence over the TTS clip with the same text: it keeps the job's key, gets
 `status: "human"`, and isn't rendered or verified. It goes through the same trim, loudness and
 Opus steps. Only record adults who have agreed in writing to the use of their voice.
+
+The same file also takes hand-picked TTS takes, for clips no re-render gets right and ASR can't
+check. Give the voice that spoke it, and the manifest lists the clip with that voice and `status: "ok"`:
+
+```yaml
+de-CH:
+  "Ch wie Buch": {file: ch-wie-buch.wav, voice: de-CH-c1-5f3596-timbre}
+```
+
+Qwen reads "Ch" as letter names in every wording. That take is the narrator saying Russian "Хх."
+(the same /x/ sound) spliced before her German "wie Buch.". An entry without a file name or with an
+empty voice is skipped with a warning; a voice that isn't in `voices/<locale>/` only logs a warning.
 
 ## Engines
 
@@ -181,4 +210,4 @@ puts no restrictions on model outputs.
 
 The narrator voices are synthetic. VoiceDesign creates them from a text description, and no real
 person's voice is cloned. The app's About page must say that the voices are AI-generated (plan
-§5a). Human recordings are marked `status: "human"` in the manifest.
+§5a). Human recordings are marked `status: "human"` in the manifest; hand-picked TTS takes keep their voice and engine.

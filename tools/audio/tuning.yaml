@@ -1,0 +1,7 @@
+# Texts the selected voice can't render cleanly as written. See "Per-clip tuning" in README.md.
+de-CH:
+  "Ich tippe auf Qu.": {speak: "Ich tippe auf Kuh-Uh."}
+  "J und Qu": {speak: "Jott und Kuh-Uh."}
+  "Ich tippe auf Sch.": {speak: "Ich tippe auf Sch wie Schule."}
+  "Sch, Ei und Au": {speak: "Sch wie Schule, Ei wie Eis und Au wie Auto."}
+  "Eu, Ch und Ie": {speak: "Eu wie Eule, Ch wie Buch und ie wie Biene."}
